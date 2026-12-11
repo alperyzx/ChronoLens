@@ -50,7 +50,7 @@
     "genkit": "^1.44.0",
     "import-in-the-middle": "^3.0.1",
     "lucide-react": "^0.475.0",
-    "mongodb": "7.5.0",
+    "mongodb": "7.10.0",
     "next": "~16.4.6",
     "node-cache": "*",
     "react": "^18.3.1",
@@ -87,6 +87,10 @@
     "retry-request": "8.0.2",
     "teeny-request": "10.1.2",
     "uuid": "14.0.0",
+    "websocket-driver": "0.8.3",
+    "minimatch": "11.0.12",
+    "cross-spawn": "7.1.1",
+    "terser": "5.51.4",
     "zod": "4.6.7",
     "@google-cloud/common": "6.0.0",
     "@google-cloud/opentelemetry-cloud-monitoring-exporter": "0.21.0",
@@ -108,6 +112,15 @@
     "@opentelemetry/exporter-trace-otlp-proto": "0.219.0",
     "@opentelemetry/exporter-zipkin": "2.8.0",
     "@opentelemetry/instrumentation": "0.219.0",
+    "@opentelemetry/instrumentation-http": "0.222.0",
+    "@opentelemetry/instrumentation-pg": "0.73.0",
+    "@opentelemetry/instrumentation-mysql2": "0.67.0",
+    "@opentelemetry/instrumentation-knex": "0.65.0",
+    "@opentelemetry/instrumentation-mysql": "0.67.0",
+    "@opentelemetry/instrumentation-mongoose": "0.67.0",
+    "@opentelemetry/instrumentation-oracledb": "0.46.0",
+    "@opentelemetry/instrumentation-tedious": "0.40.0",
+    "@opentelemetry/instrumentation-cassandra-driver": "0.66.0",
     "@opentelemetry/otlp-exporter-base": "0.219.0",
     "@opentelemetry/otlp-grpc-exporter-base": "0.219.0",
     "@opentelemetry/otlp-transformer": "0.219.0",
@@ -119,6 +132,6 @@
     "@opentelemetry/sdk-node": "0.219.0",
     "@opentelemetry/sdk-trace-base": "2.8.0",
     "@opentelemetry/sdk-trace-node": "2.8.0",
-    "protobufjs": "^7.5.8"
+    "protobufjs": "^8.8.1"
   }
 }
