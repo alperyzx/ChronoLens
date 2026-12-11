@@ -49,7 +49,7 @@
     "date-fns": "^3.6.0",
     "genkit": "^1.44.0",
     "import-in-the-middle": "^3.0.1",
-    "lucide-react": "^0.475.0",
+    "lucide-react": "^1.90.0",
     "mongodb": "7.10.0",
     "next": "~16.4.6",
     "node-cache": "*",
@@ -62,7 +62,7 @@
     "tailwind-merge": "3.6.0"
   },
   "devDependencies": {
-    "@types/node": "^20",
+    "@types/node": "^26.6.12",
     "@types/react": "^18",
     "@types/react-dom": "^18",
     "patch-package": "^8.0.1",
