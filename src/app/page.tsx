@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Footer } from "@/components/navigation";
+import { ChronoLensMark } from "@/components/chronolens-mark";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useToast } from "@/hooks/use-toast";
 import { HISTORICAL_EVENT_CATEGORIES, type HistoricalEventCategory } from "@/lib/historical-event-categories";
@@ -1297,27 +1298,29 @@ export default function Home() {
             {/* Header Content */}
             <div className="flex flex-col items-start">
               <div className="flex items-center space-x-3 w-full justify-between">
-                <div className="flex items-center space-x-3">
-                  <div className={cn(
-                    "bg-gradient-to-br from-indigo-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg",
-                    !usesCompactHeaderMotion && "transition-all duration-300 ease-in-out",
-                    isHeaderShrunken ? "w-6 h-6" : "w-8 h-8"
-                  )}>
-                    <svg className={cn(
-                      "text-white",
+                <div className="flex min-w-0 items-center gap-3">
+                  <ChronoLensMark
+                    priority
+                    className={cn(
+                      "shrink-0 rounded-xl shadow-lg shadow-indigo-950/20",
+                      !usesCompactHeaderMotion && "transition-[width,height] duration-300 ease-in-out",
+                      isHeaderShrunken ? "h-9 w-9" : "h-10 w-10 sm:h-12 sm:w-12"
+                    )}
+                  />
+                  <div className="min-w-0">
+                    <h1 className={cn(
+                      "bg-gradient-to-r from-indigo-700 via-indigo-600 to-blue-600 bg-clip-text font-bold tracking-[-0.045em] text-transparent dark:from-white dark:via-blue-100 dark:to-blue-300",
                       !usesCompactHeaderMotion && "transition-all duration-300 ease-in-out",
-                      isHeaderShrunken ? "w-3.5 h-3.5" : "w-5 h-5"
-                    )} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
+                      isHeaderShrunken ? "text-xl leading-none" : "text-2xl leading-none sm:text-3xl"
+                    )}>
+                      ChronoLens
+                    </h1>
+                    {!isHeaderShrunken && (
+                      <p className="mt-1.5 text-[9px] font-semibold uppercase tracking-[0.24em] text-slate-500 dark:text-slate-400">
+                        History, in focus
+                      </p>
+                    )}
                   </div>
-                  <h1 className={cn(
-                    "font-bold bg-gradient-to-r from-indigo-600 to-blue-600 dark:from-white dark:to-blue-200 bg-clip-text text-transparent drop-shadow-lg dark:drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]",
-                    !usesCompactHeaderMotion && "transition-all duration-300 ease-in-out",
-                    isHeaderShrunken ? "text-xl" : "text-3xl"
-                  )}>
-                    ChronoLens
-                  </h1>
                   {isHeaderShrunken && (
                     <span className="inline-flex items-center whitespace-nowrap rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-medium text-slate-700 shadow-sm backdrop-blur-sm dark:bg-slate-800/95 dark:text-slate-100">
                       {selectedPeriodLabel}
