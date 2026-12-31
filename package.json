@@ -48,7 +48,7 @@
     "clsx": "^2.1.1",
     "date-fns": "^3.6.0",
     "genkit": "^1.44.0",
-    "import-in-the-middle": "^3.0.1",
+    "import-in-the-middle": "^3.7.2",
     "lucide-react": "^1.96.0",
     "mongodb": "7.10.0",
     "next": "~16.4.6",
