@@ -1,6 +1,6 @@
 "use client";
 
-import { cloneElement, useState, useEffect, useRef, type TouchEvent } from "react";
+import { useState, useEffect, useRef, type TouchEvent } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Icons } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Footer } from "@/components/navigation";
 import { ChronoLensMark } from "@/components/chronolens-mark";
+import { CategoryIcon } from "@/components/category-icon";
 import { ParticleBackground } from "@/components/particle-background";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useToast } from "@/hooks/use-toast";
@@ -334,51 +335,7 @@ function setClientCache<T>(key: string, data: T, viewType: 'today' | 'week', rev
   }
 }
 
-// Category Icons - Modern SVG icons
-const categoryIcons = {
-  Sociology: (
-    <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-    </svg>
-  ),
-  Technology: (
-    <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
-    </svg>
-  ),
-  Philosophy: (
-    <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-    </svg>
-  ),
-  Science: (
-    <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
-    </svg>
-  ),
-  Politics: (
-    <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-    </svg>
-  ),
-  Art: (
-    <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h4a2 2 0 002-2V9a2 2 0 00-2-2H7a2 2 0 00-2 2v6a2 2 0 002 2z" />
-    </svg>
-  ),
-  Sports: (
-    <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h8m-8 4h8m-8-8h8M5 21h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2z" />
-      <circle cx="12" cy="12" r="3" fill="currentColor" />
-    </svg>
-  ),
-  Literature: (
-    <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 9h6" />
-    </svg>
-  ),
-};
+
 
 // Category Background Gradients - Modern themed gradients
 const categoryBackgrounds = {
@@ -551,7 +508,23 @@ export default function Home() {
   const ignoreMobileToggleClickUntilRef = useRef(0);
   const [warmupCategoryIndex, setWarmupCategoryIndex] = useState(0);
   const [eventPreviewIndices, setEventPreviewIndices] = useState<Partial<Record<HistoricalEventCategory, number>>>({});
+  const [categoryIconMonth, setCategoryIconMonth] = useState(0);
   const { toast } = useToast();
+
+  useEffect(() => {
+    let monthCheckTimer: number;
+
+    const updateCategoryIconMonth = () => {
+      const now = new Date();
+      setCategoryIconMonth(now.getMonth());
+      const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+      const delayUntilCheck = Math.min(nextMonth.getTime() - now.getTime() + 1000, 24 * 60 * 60 * 1000);
+      monthCheckTimer = window.setTimeout(updateCategoryIconMonth, delayUntilCheck);
+    };
+
+    updateCategoryIconMonth();
+    return () => window.clearTimeout(monthCheckTimer);
+  }, []);
 
   const clearBatchRetryTimer = () => {
     if (batchRetryTimerRef.current !== null) {
@@ -1426,7 +1399,7 @@ export default function Home() {
                         <div className="absolute left-16 right-3 top-1/3 -translate-y-1/2 md:left-4 md:right-4 md:flex md:items-center md:justify-between">
                           <div className="flex w-full min-w-0 items-center md:space-x-3">
                             <div className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/30 bg-white/20 backdrop-blur-sm md:flex md:h-12 md:w-12">
-                              {categoryIcons[category as keyof typeof categoryIcons]}
+                              <CategoryIcon category={category} month={categoryIconMonth} className="h-8 w-8 text-white" />
                             </div>
                             <div className="min-w-0 flex-1">
                               <h2 className="text-xl font-bold text-white drop-shadow-lg md:text-2xl">
@@ -1436,7 +1409,7 @@ export default function Home() {
                           </div>
                         </div>
                         <div className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg border border-white/30 bg-white/20 backdrop-blur-sm md:hidden">
-                          {categoryIcons[category as keyof typeof categoryIcons]}
+                          <CategoryIcon category={category} month={categoryIconMonth} className="h-8 w-8 text-white" />
                         </div>
                         {loadingCategories[category] ? (
                           <p className="absolute left-16 right-3 top-2/3 -translate-y-1/2 text-left text-xs text-white/80 md:left-[4.75rem] md:right-4 md:text-sm">
@@ -1463,11 +1436,7 @@ export default function Home() {
                           style={{ background: categoryBackgrounds[category as keyof typeof categoryBackgrounds] }}
                           aria-hidden="true"
                         >
-                          {cloneElement(categoryIcons[category as keyof typeof categoryIcons], {
-                            className: cn(
-                              "h-6 w-6 text-white",
-                            ),
-                          })}
+                          <CategoryIcon category={category} month={categoryIconMonth} className="h-8 w-8 text-white" />
                         </div>
                         <div className="min-w-0">
                           <DialogTitle className="text-2xl font-bold text-slate-950 dark:text-slate-50">{category}</DialogTitle>
