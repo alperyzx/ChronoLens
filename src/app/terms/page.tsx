@@ -8,6 +8,17 @@ export const metadata: Metadata = {
 
 const UPDATED = 'December 31, 2026';
 const MAINTAINER_URL = 'https://github.com/alperyzx';
+const SECTIONS = [
+  { id: 'service', title: 'The service' },
+  { id: 'information', title: 'Educational information' },
+  { id: 'acceptable-use', title: 'Acceptable use' },
+  { id: 'intellectual-property', title: 'Intellectual property' },
+  { id: 'third-parties', title: 'Third-party services' },
+  { id: 'availability', title: 'Availability and warranty' },
+  { id: 'liability', title: 'Limitation of liability' },
+  { id: 'changes', title: 'Changes and governing law' },
+  { id: 'contact', title: 'Contact' },
+];
 
 export default function TermsPage() {
   return (
@@ -15,8 +26,9 @@ export default function TermsPage() {
       title="Terms of Use"
       intro="These terms apply to your access to and use of ChronoLens. By using the service, you agree to these terms. If you do not agree, do not use ChronoLens."
       updated={UPDATED}
+      sections={SECTIONS}
     >
-      <section>
+      <section id="service">
         <h2>1. The service</h2>
         <p>
           ChronoLens is an informational service for exploring historical events by date and subject. It may
@@ -25,7 +37,7 @@ export default function TermsPage() {
         </p>
       </section>
 
-      <section>
+      <section id="information">
         <h2>2. Educational information, not advice</h2>
         <p>
           Historical content may be generated or assisted by artificial intelligence and can be incomplete,
@@ -37,7 +49,7 @@ export default function TermsPage() {
         </p>
       </section>
 
-      <section>
+      <section id="acceptable-use">
         <h2>3. Acceptable use</h2>
         <p>You agree not to:</p>
         <ul>
@@ -52,7 +64,7 @@ export default function TermsPage() {
         </p>
       </section>
 
-      <section>
+      <section id="intellectual-property">
         <h2>4. Intellectual property and third-party material</h2>
         <p>
           The ChronoLens application, its design, and its original materials are protected by applicable intellectual
@@ -63,7 +75,7 @@ export default function TermsPage() {
         </p>
       </section>
 
-      <section>
+      <section id="third-parties">
         <h2>5. Third-party services and links</h2>
         <p>
           ChronoLens relies on third-party services, including Google Gemini for some generated content, and may link
@@ -73,7 +85,7 @@ export default function TermsPage() {
         </p>
       </section>
 
-      <section>
+      <section id="availability">
         <h2>6. Availability and warranty disclaimer</h2>
         <p>
           To the extent permitted by law, ChronoLens is provided “as is” and “as available,” without warranties of
@@ -84,7 +96,7 @@ export default function TermsPage() {
         </p>
       </section>
 
-      <section>
+      <section id="liability">
         <h2>7. Limitation of liability</h2>
         <p>
           To the extent permitted by law, the ChronoLens operator will not be liable for indirect, incidental,
@@ -95,7 +107,7 @@ export default function TermsPage() {
         </p>
       </section>
 
-      <section>
+      <section id="changes">
         <h2>8. Suspension, changes, and governing law</h2>
         <p>
           We may restrict or suspend access where reasonably necessary to protect the service, users, or third
@@ -106,7 +118,7 @@ export default function TermsPage() {
         </p>
       </section>
 
-      <section>
+      <section id="contact">
         <h2>9. Contact</h2>
         <p>
           Questions about these terms may be directed to the ChronoLens maintainer through the{' '}

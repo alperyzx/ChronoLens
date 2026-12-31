@@ -8,6 +8,15 @@ export const metadata: Metadata = {
 
 const UPDATED = 'December 31, 2026';
 const MAINTAINER_URL = 'https://github.com/alperyzx';
+const SECTIONS = [
+  { id: 'operator', title: 'Who operates ChronoLens' },
+  { id: 'information', title: 'Information processed' },
+  { id: 'providers', title: 'AI and service providers' },
+  { id: 'external-sites', title: 'Sources and external websites' },
+  { id: 'retention', title: 'Retention and your choices' },
+  { id: 'children', title: "Children's privacy" },
+  { id: 'changes', title: 'Changes and contact' },
+];
 
 export default function PrivacyPage() {
   return (
@@ -15,8 +24,9 @@ export default function PrivacyPage() {
       title="Privacy Policy"
       intro="This policy explains how ChronoLens handles information when you browse historical events, use the reporting feature, or visit the site. ChronoLens does not require an account."
       updated={UPDATED}
+      sections={SECTIONS}
     >
-      <section>
+      <section id="operator">
         <h2>1. Who operates ChronoLens</h2>
         <p>
           ChronoLens is operated by its maintainer, <a href={MAINTAINER_URL} target="_blank" rel="noreferrer">@alperyzx on GitHub</a>.
@@ -25,7 +35,7 @@ export default function PrivacyPage() {
         </p>
       </section>
 
-      <section>
+      <section id="information">
         <h2>2. Information processed</h2>
         <ul>
           <li>
@@ -56,7 +66,7 @@ export default function PrivacyPage() {
         </ul>
       </section>
 
-      <section>
+      <section id="providers">
         <h2>3. Artificial intelligence and service providers</h2>
         <p>
           ChronoLens uses Google&apos;s Gemini API to generate historical-event selections and summaries. A generation
@@ -82,7 +92,7 @@ export default function PrivacyPage() {
         </p>
       </section>
 
-      <section>
+      <section id="external-sites">
         <h2>4. Sources and external websites</h2>
         <p>
           Event source links may take you to third-party websites. If you follow one, that site receives information
@@ -92,7 +102,7 @@ export default function PrivacyPage() {
         </p>
       </section>
 
-      <section>
+      <section id="retention">
         <h2>5. Retention and your choices</h2>
         <p>
           Browser preferences and cached results remain until they expire or you clear ChronoLens site data in your
@@ -111,7 +121,7 @@ export default function PrivacyPage() {
         </p>
       </section>
 
-      <section>
+      <section id="children">
         <h2>6. Children&apos;s privacy</h2>
         <p>
           ChronoLens is a general-audience informational service and is not designed to collect personal information
@@ -120,7 +130,7 @@ export default function PrivacyPage() {
         </p>
       </section>
 
-      <section>
+      <section id="changes">
         <h2>7. Changes and contact</h2>
         <p>
           We may update this policy as the service or its providers change. The latest version will be published on
