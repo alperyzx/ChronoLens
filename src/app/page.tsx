@@ -1414,7 +1414,7 @@ export default function Home() {
                         <div className="absolute left-16 right-3 top-1/3 -translate-y-1/2 md:left-4 md:right-4 md:flex md:items-center md:justify-between">
                           <div className="flex w-full min-w-0 items-center md:space-x-3">
                             <div className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/30 bg-white/20 backdrop-blur-sm md:flex md:h-12 md:w-12">
-                              <CategoryIcon category={category} month={categoryIconMonth} className="h-8 w-8 text-white" />
+                              <CategoryIcon category={category} month={categoryIconMonth} className="h-full w-full text-white" />
                             </div>
                             <div className="min-w-0 flex-1">
                               <h2 className="text-xl font-bold text-white drop-shadow-lg md:text-2xl">
@@ -1424,7 +1424,7 @@ export default function Home() {
                           </div>
                         </div>
                         <div className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg border border-white/30 bg-white/20 backdrop-blur-sm md:hidden">
-                          <CategoryIcon category={category} month={categoryIconMonth} className="h-8 w-8 text-white" />
+                          <CategoryIcon category={category} month={categoryIconMonth} className="h-full w-full text-white" />
                         </div>
                         {loadingCategories[category] ? (
                           <p className="absolute left-16 right-3 top-2/3 -translate-y-1/2 text-left text-xs text-white/80 md:left-[4.75rem] md:right-4 md:text-sm">
@@ -1451,7 +1451,7 @@ export default function Home() {
                           style={{ background: categoryBackgrounds[category as keyof typeof categoryBackgrounds] }}
                           aria-hidden="true"
                         >
-                          <CategoryIcon category={category} month={categoryIconMonth} className="h-8 w-8 text-white" />
+                          <CategoryIcon category={category} month={categoryIconMonth} className="h-full w-full text-white" />
                         </div>
                         <div className="min-w-0">
                           <DialogTitle className="text-2xl font-bold text-slate-950 dark:text-slate-50">{category}</DialogTitle>
