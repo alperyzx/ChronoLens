@@ -2,6 +2,7 @@
 
 import {useEffect, useState} from "react";
 import { Toaster } from "@/components/ui/toaster";
+import { CookieConsent } from "@/components/cookie-consent";
 
 export default function ClientComponent({ children }: { children: React.ReactNode }) {
     const [isDarkMode, setIsDarkMode] = useState(false);
@@ -34,6 +35,7 @@ export default function ClientComponent({ children }: { children: React.ReactNod
         <div>
             {children}
             <Toaster />
+            <CookieConsent />
         </div>
     );
 }

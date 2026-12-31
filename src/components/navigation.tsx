@@ -80,6 +80,8 @@ export function NavigationShell({
 }
 
 export function Footer() {
+  const currentYear = new Date().getFullYear();
+
   return (
     <footer className="mt-auto border-t border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm">
       <div className="container mx-auto px-4 py-6">
@@ -92,14 +94,24 @@ export function Footer() {
                 </svg>
               </div>
               <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                ChronoLens
+                © {currentYear} ChronoLens
               </span>
             </div>
-            <div className="flex items-center space-x-4 text-xs text-slate-500 dark:text-slate-400">
-              <span>Powered by Gemini AI</span>
-              <span>•</span>
-              <span>Built with Next.js</span>
-            </div>
+            <nav aria-label="Legal" className="flex items-center gap-5 text-sm text-slate-600 dark:text-slate-400">
+              <Link href="/privacy" className="transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">
+                Privacy
+              </Link>
+              <Link href="/terms" className="transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">
+                Terms
+              </Link>
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new Event("chronolens:open-cookie-settings"))}
+                className="transition-colors hover:text-indigo-600 dark:hover:text-indigo-400"
+              >
+                Cookie settings
+              </button>
+            </nav>
           </div>
         </div>
       </div>
