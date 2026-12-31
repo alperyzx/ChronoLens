@@ -496,6 +496,12 @@ export default function Home() {
   const [hiddenContent, setHiddenContent] = useState<Record<string, boolean>>({});
   const [confirmReportEvent, setConfirmReportEvent] = useState<HistoricalEvent | null>(null);
   const categories = HISTORICAL_EVENT_CATEGORIES;
+  const openRandomCategory = () => {
+    if (showGeminiWarmup) return;
+
+    const randomIndex = Math.floor(Math.random() * categories.length);
+    setSelectedCategory(categories[randomIndex]);
+  };
   const [isHeaderShrunken, setIsHeaderShrunken] = useState(false);
   const isHeaderShrunkenRef = useRef(false);
   const isMobile = useIsMobile();
@@ -1159,14 +1165,23 @@ export default function Home() {
             <div className="flex flex-col items-start">
               <div className="flex items-center space-x-3 w-full justify-between">
                 <div className="flex min-w-0 items-center gap-3">
-                  <ChronoLensMark
-                    priority
-                    className={cn(
-                      "shrink-0 rounded-xl shadow-lg shadow-indigo-950/20",
-                      !usesCompactHeaderMotion && "transition-[width,height] duration-300 ease-in-out",
-                      isHeaderShrunken ? "h-9 w-9" : "h-10 w-10 sm:h-12 sm:w-12"
-                    )}
-                  />
+                  <button
+                    type="button"
+                    onClick={openRandomCategory}
+                    disabled={shouldShowWarmupBanner}
+                    aria-label={shouldShowWarmupBanner ? "Wait for the one-time warmup to finish" : "Surprise me: open a random category"}
+                    title={shouldShowWarmupBanner ? "Available after the one-time warmup" : "Surprise me — open a random category"}
+                    className="group shrink-0 cursor-pointer rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70 dark:focus-visible:ring-offset-slate-900"
+                  >
+                    <ChronoLensMark
+                      priority
+                      className={cn(
+                        "shrink-0 rounded-xl shadow-lg shadow-indigo-950/20 group-hover:scale-105 group-active:scale-95",
+                        !usesCompactHeaderMotion && "transition-all duration-300 ease-in-out",
+                        isHeaderShrunken ? "h-9 w-9" : "h-10 w-10 sm:h-12 sm:w-12"
+                      )}
+                    />
+                  </button>
                   <div className="min-w-0">
                     <h1 className={cn(
                       "bg-gradient-to-r from-indigo-700 via-indigo-600 to-blue-600 bg-clip-text font-bold tracking-[-0.045em] text-transparent dark:from-white dark:via-blue-100 dark:to-blue-300",
