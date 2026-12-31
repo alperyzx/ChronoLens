@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Footer } from "@/components/navigation";
 import { ChronoLensMark } from "@/components/chronolens-mark";
+import { ParticleBackground } from "@/components/particle-background";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useToast } from "@/hooks/use-toast";
 import { HISTORICAL_EVENT_CATEGORIES, type HistoricalEventCategory } from "@/lib/historical-event-categories";
@@ -1159,7 +1160,7 @@ export default function Home() {
       className={cn(
         "relative min-h-screen antialiased flex flex-col transition-colors duration-700",
         isTodayView
-          ? "bg-gradient-to-br from-slate-50 via-white to-blue-50 dark:from-slate-900 dark:via-slate-800 dark:to-blue-900"
+          ? "bg-gradient-to-br from-slate-100 via-slate-50 to-blue-100 dark:from-slate-900 dark:via-slate-800 dark:to-blue-900"
           : "bg-gradient-to-br from-amber-50 via-orange-50 to-rose-50 dark:from-slate-900 dark:via-amber-950/40 dark:to-rose-950/40"
       )}
       style={isMobile ? { touchAction: "pan-y" } : undefined}
@@ -1167,133 +1168,19 @@ export default function Home() {
       onTouchEnd={handleTouchEnd}
       onTouchCancel={handleTouchCancel}
     >
-      {/* Modern animated background */}
-      <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
-        <div
-          className={cn(
-            "absolute inset-0 transition-opacity duration-700",
-            isTodayView ? "opacity-100" : "opacity-0"
-          )}
-        >
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_120%,rgba(120,119,198,0.15),rgba(255,255,255,0))]"></div>
-        </div>
-        <div
-          className={cn(
-            "absolute inset-0 transition-opacity duration-700",
-            isTodayView ? "opacity-0" : "opacity-100"
-          )}
-        >
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(251,191,36,0.18),rgba(255,255,255,0)),radial-gradient(circle_at_80%_85%,rgba(244,63,94,0.16),rgba(255,255,255,0))]"></div>
-        </div>
-        
-        {/* Content-aligned floating geometric shapes */}
-        <div className="container mx-auto px-4 h-full relative">
-          <div className="max-w-6xl mx-auto h-full relative">
-            {/* Large floating circles */}
-            <div className="absolute top-20 left-8 w-32 h-32 bg-gradient-to-br from-indigo-400/20 to-blue-500/20 rounded-full animate-pulse opacity-80">
-              <div className="w-full h-full rounded-full animate-spin" style={{animationDuration: '20s'}}>
-                <div className="w-4 h-4 bg-indigo-400/40 rounded-full absolute top-2 left-1/2 transform -translate-x-1/2"></div>
-              </div>
-            </div>
-            
-            <div className="absolute top-32 right-8 w-24 h-24 bg-gradient-to-br from-purple-400/20 to-pink-500/20 rounded-full animate-pulse opacity-70" style={{animationDelay: '2s'}}>
-              <div className="w-full h-full rounded-full animate-spin" style={{animationDuration: '25s', animationDirection: 'reverse'}}>
-                <div className="w-3 h-3 bg-purple-400/40 rounded-full absolute bottom-2 right-2"></div>
-              </div>
-            </div>
-            
-            <div className="absolute bottom-40 left-1/4 w-20 h-20 bg-gradient-to-br from-cyan-400/20 to-teal-500/20 rounded-full animate-pulse opacity-60" style={{animationDelay: '4s'}}>
-              <div className="w-full h-full rounded-full animate-spin" style={{animationDuration: '30s'}}>
-                <div className="w-2 h-2 bg-cyan-400/40 rounded-full absolute top-1 left-1"></div>
-              </div>
-            </div>
-            
-            {/* Floating squares and diamonds */}
-            <div className="absolute top-1/3 right-1/3 w-8 h-8 bg-gradient-to-br from-emerald-400/25 to-green-500/25 rotate-45 animate-bounce opacity-50" style={{animationDuration: '8s', animationDelay: '1s'}}></div>
-            
-            <div className="absolute bottom-1/3 right-1/4 w-6 h-6 bg-gradient-to-br from-amber-400/25 to-orange-500/25 rotate-12 animate-bounce opacity-45" style={{animationDuration: '12s', animationDelay: '3s'}}></div>
-            
-            <div className="absolute top-2/3 left-1/3 w-10 h-10 bg-gradient-to-br from-rose-400/25 to-pink-500/25 rotate-45 animate-bounce opacity-55" style={{animationDuration: '10s', animationDelay: '2s'}}></div>
-            
-            {/* Small floating dots */}
-            <div className="absolute top-16 right-1/2 w-2 h-2 bg-indigo-400/50 rounded-full animate-ping opacity-80" style={{animationDelay: '0s', animationDuration: '4s'}}></div>
-            <div className="absolute top-1/2 left-16 w-1.5 h-1.5 bg-purple-400/50 rounded-full animate-ping opacity-70" style={{animationDelay: '1s', animationDuration: '5s'}}></div>
-            <div className="absolute bottom-1/4 right-16 w-3 h-3 bg-cyan-400/50 rounded-full animate-ping opacity-60" style={{animationDelay: '2s', animationDuration: '6s'}}></div>
-            <div className="absolute top-3/4 left-1/2 w-2 h-2 bg-emerald-400/50 rounded-full animate-ping opacity-65" style={{animationDelay: '3s', animationDuration: '4.5s'}}></div>
-            <div className="absolute top-40 right-1/3 w-1 h-1 bg-amber-400/50 rounded-full animate-ping opacity-55" style={{animationDelay: '1.5s', animationDuration: '7s'}}></div>
-            
-            {/* Subtle moving lines aligned with content */}
-            <div className="absolute top-1/4 left-0 w-px h-32 bg-gradient-to-b from-transparent via-indigo-400/40 to-transparent opacity-50 animate-pulse" style={{animationDelay: '2s'}}></div>
-            <div className="absolute top-1/2 right-0 w-px h-24 bg-gradient-to-b from-transparent via-purple-400/40 to-transparent opacity-45 animate-pulse" style={{animationDelay: '4s'}}></div>
-            <div className="absolute bottom-1/3 left-1/2 w-24 h-px bg-gradient-to-r from-transparent via-cyan-400/40 to-transparent opacity-40 animate-pulse" style={{animationDelay: '1s'}}></div>
-          </div>
-        </div>
-        
-        {/* SVG animations aligned with content width */}
-        <div className="container mx-auto px-4 h-full relative">
-          <div className="max-w-6xl mx-auto h-full relative">
-            <svg className="w-full h-full opacity-40" viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
-              <defs>
-                <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" style={{stopColor:"rgb(99, 102, 241)", stopOpacity:0.25}} />
-                  <stop offset="100%" style={{stopColor:"rgb(14, 165, 233)", stopOpacity:0.25}} />
-                </linearGradient>
-                <linearGradient id="grad2" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" style={{stopColor:"rgb(147, 51, 234)", stopOpacity:0.2}} />
-                  <stop offset="100%" style={{stopColor:"rgb(219, 39, 119)", stopOpacity:0.2}} />
-                </linearGradient>
-                <linearGradient id="grad3" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" style={{stopColor:"rgb(6, 182, 212)", stopOpacity:0.2}} />
-                  <stop offset="100%" style={{stopColor:"rgb(16, 185, 129)", stopOpacity:0.2}} />
-                </linearGradient>
-              </defs>
-              
-              {/* Main floating orbs positioned within content bounds */}
-              <circle cx="100" cy="80" r="50" fill="url(#grad1)" className="animate-pulse">
-                <animate attributeName="r" values="30;50;30" dur="4s" repeatCount="indefinite"/>
-                <animateTransform attributeName="transform" type="translate" values="0,0; 20,10; 0,0" dur="15s" repeatCount="indefinite"/>
-              </circle>
-              
-              <circle cx="1000" cy="120" r="40" fill="url(#grad2)" className="animate-pulse" style={{animationDelay: '1s'}}>
-                <animate attributeName="r" values="25;40;25" dur="5s" repeatCount="indefinite"/>
-                <animateTransform attributeName="transform" type="translate" values="0,0; -15,25; 0,0" dur="18s" repeatCount="indefinite"/>
-              </circle>
-              
-              <circle cx="200" cy="600" r="35" fill="url(#grad1)" className="animate-pulse" style={{animationDelay: '2s'}}>
-                <animate attributeName="r" values="20;35;20" dur="3.5s" repeatCount="indefinite"/>
-                <animateTransform attributeName="transform" type="translate" values="0,0; 30,-10; 0,0" dur="20s" repeatCount="indefinite"/>
-              </circle>
-              
-              {/* Additional smaller elements within content area */}
-              <circle cx="600" cy="300" r="25" fill="url(#grad3)" className="animate-pulse" style={{animationDelay: '3s'}}>
-                <animate attributeName="r" values="15;25;15" dur="6s" repeatCount="indefinite"/>
-                <animateTransform attributeName="transform" type="translate" values="0,0; -20,15; 0,0" dur="22s" repeatCount="indefinite"/>
-              </circle>
-              
-              <circle cx="300" cy="200" r="20" fill="url(#grad2)" className="animate-pulse" style={{animationDelay: '4s'}}>
-                <animate attributeName="r" values="10;20;10" dur="4.5s" repeatCount="indefinite"/>
-                <animateTransform attributeName="transform" type="translate" values="0,0; 25,-20; 0,0" dur="25s" repeatCount="indefinite"/>
-              </circle>
-              
-              <circle cx="900" cy="500" r="30" fill="url(#grad3)" className="animate-pulse" style={{animationDelay: '5s'}}>
-                <animate attributeName="r" values="18;30;18" dur="5.5s" repeatCount="indefinite"/>
-                <animateTransform attributeName="transform" type="translate" values="0,0; -10,20; 0,0" dur="16s" repeatCount="indefinite"/>
-              </circle>
-            </svg>
-          </div>
-        </div>
-      </div>
+      <ParticleBackground isTodayView={isTodayView} />
       
       {/* Header - Sticky with Responsive Design */}
       <div className={cn(
-        "sticky top-0 z-40 backdrop-blur-lg border-b border-slate-200/20 dark:border-slate-700/20 will-change-[padding] select-none",
+        "sticky top-0 z-40 isolate overflow-hidden backdrop-blur-lg border-b border-slate-200/20 dark:border-slate-700/20 will-change-[padding] select-none",
         usesCompactHeaderMotion ? "transition-none" : "transition-[padding] duration-200 ease-out",
         isTodayView
-          ? "bg-gradient-to-br from-slate-50/95 via-white/95 to-blue-50/95 dark:from-slate-900/95 dark:via-slate-800/95 dark:to-blue-900/95"
-          : "bg-gradient-to-br from-amber-50/95 via-orange-50/95 to-rose-50/95 dark:from-slate-900/95 dark:via-amber-950/40 dark:to-rose-950/40",
+          ? "bg-gradient-to-br from-slate-50/78 via-white/72 to-blue-50/78 dark:from-slate-900/80 dark:via-slate-800/78 dark:to-blue-900/78"
+          : "bg-gradient-to-br from-amber-50/78 via-orange-50/74 to-rose-50/78 dark:from-slate-900/80 dark:via-amber-950/50 dark:to-rose-950/50",
         isHeaderShrunken ? "py-2" : "py-4"
       )}>
-        <div className="container mx-auto px-4">
+        <ParticleBackground isTodayView={isTodayView} placement="header" />
+        <div className="container relative z-10 mx-auto px-4">
           <div className="max-w-6xl mx-auto relative">
             {/* Header Content */}
             <div className="flex flex-col items-start">
