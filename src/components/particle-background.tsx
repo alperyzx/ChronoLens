@@ -111,7 +111,7 @@ export function ParticleBackground({
           const distance = Math.sqrt(dx * dx + dy * dy);
           if (distance >= maxDistance) continue;
 
-          const opacity = (1 - distance / maxDistance) * (isHeaderField ? 0.22 : 0.14);
+          const opacity = (1 - distance / maxDistance) * 0.14;
           context.beginPath();
           context.moveTo(a.x, a.y);
           context.lineTo(b.x, b.y);
@@ -124,8 +124,7 @@ export function ParticleBackground({
       for (const particle of particles) {
         context.beginPath();
         context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
-        const opacity = isHeaderField ? Math.min(0.9, particle.opacity * 1.5) : particle.opacity;
-        context.fillStyle = `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${opacity})`;
+        context.fillStyle = `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${particle.opacity})`;
         context.fill();
       }
 
