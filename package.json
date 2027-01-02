@@ -12,6 +12,7 @@
     "test:content-refill": "node --experimental-strip-types scripts/verify-content-refill.mjs",
     "test:request-date": "node --experimental-strip-types scripts/verify-request-date-validation.mjs",
     "test:gemini-cache": "npx --yes tsx scripts/verify-gemini-cache.ts",
+    "test:generation-lock": "npx --yes tsx scripts/verify-generation-lock.ts",
     "typecheck": "tsc --noEmit",
     "postinstall": "patch-package"
   },

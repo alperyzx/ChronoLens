@@ -49,6 +49,7 @@ interface CacheStats {
 }
 
 interface CacheLockEntry {
+  ownerToken: string;
   acquiredAt: number;
   expiresAt: number;
 }
@@ -131,13 +132,14 @@ async function writeLockFile(lockPath: string, lockEntry: CacheLockEntry): Promi
   }
 }
 
-export async function acquireCacheLock(key: string, lockTtlMs: number = DEFAULT_LOCK_TTL_MS): Promise<boolean> {
+export async function acquireCacheLock(key: string, ownerToken: string, lockTtlMs: number = DEFAULT_LOCK_TTL_MS): Promise<boolean> {
   try {
     await ensureCacheDir();
 
     const lockPath = getLockFilePath(key);
     const now = Date.now();
     const lockEntry: CacheLockEntry = {
+      ownerToken,
       acquiredAt: now,
       expiresAt: now + lockTtlMs,
     };
@@ -161,8 +163,13 @@ export async function acquireCacheLock(key: string, lockTtlMs: number = DEFAULT_
   }
 }
 
-export async function releaseCacheLock(key: string): Promise<void> {
-  await removeLockFile(getLockFilePath(key));
+export async function releaseCacheLock(key: string, ownerToken: string): Promise<void> {
+  const lockPath = getLockFilePath(key);
+  const existingLock = await readLockEntry(lockPath);
+
+  if (existingLock?.ownerToken === ownerToken) {
+    await removeLockFile(lockPath);
+  }
 }
 
 export async function isCacheLockActive(key: string): Promise<boolean> {

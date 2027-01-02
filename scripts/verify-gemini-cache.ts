@@ -8,6 +8,7 @@ import {
 import {GEMINI_CACHE_MODEL} from '../src/lib/gemini-context-cache';
 import {generateCacheKey, getTTLUntilEndOfWeek, getTTLUntilMidnight} from '../src/lib/cache-file';
 import {getISOWeekCacheId, normalizeCacheDate} from '../src/lib/cache-keys';
+import {HISTORICAL_EVENT_CATEGORIES} from '../src/lib/historical-event-categories';
 
 function assertWithinRange(value: number, minInclusive: number, maxInclusive: number, label: string): void {
   assert.ok(Number.isFinite(value), `${label} must be a finite number`);
@@ -37,7 +38,7 @@ function main(): void {
     date: '2026-05-05',
     category: 'Technology',
   });
-  assert.match(todayPrompt, /Date: 2026-05-05/);
+  assert.match(todayPrompt, /Request month\/day \(anchor only\): 2026-05-05/);
   assert.match(todayPrompt, /Category: Technology/);
 
   const weekPrompt = buildSingleEventWeekPrompt(
@@ -56,8 +57,8 @@ function main(): void {
   assert.match(weekPrompt, /End MM-DD: 05-09/);
 
   const batchTodayPrompt = buildBatchEventPrompt('2026-05-05');
-  assert.match(batchTodayPrompt, /Date: 2026-05-05/);
-  assert.match(batchTodayPrompt, /exactly 3 distinct historical events/);
+  assert.match(batchTodayPrompt, /Request month\/day \(anchor only\): 2026-05-05/);
+  assert.match(batchTodayPrompt, /Return an events array containing at least 6 candidate events/);
 
   const batchWeekPrompt = buildBatchEventWeekPrompt('This Week', {
     monthDay: 'May 3-9',
@@ -67,7 +68,8 @@ function main(): void {
   assert.match(batchWeekPrompt, /Week range: May 3-9/);
   assert.match(batchWeekPrompt, /Start MM-DD: 05-03/);
   assert.match(batchWeekPrompt, /End MM-DD: 05-09/);
-  assert.match(batchWeekPrompt, /exactly 3 distinct historical events/);
+  assert.ok(batchWeekPrompt.includes(`exactly these keys: ${HISTORICAL_EVENT_CATEGORIES.join(', ')}`));
+  assert.match(batchWeekPrompt, /Return an events array containing at least 6 candidate events/);
 
   assert.equal(GEMINI_CACHE_MODEL, 'models/gemini-3-flash-preview');
 

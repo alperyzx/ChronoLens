@@ -1,4 +1,5 @@
-// Use Firestore-backed cache when enabled, with file-based fallback for local/dev resilience.
+// Use MongoDB-backed cache and generation locks when configured; keep a file fallback for local development.
+import { randomUUID } from 'crypto';
 import * as fileCache from './cache-file';
 import * as mongoCache from './cache-mongo';
 
@@ -64,8 +65,24 @@ export const getTTLUntilMidnight = fileCache.getTTLUntilMidnight;
 export const getTTLUntilEndOfWeek = fileCache.getTTLUntilEndOfWeek;
 export const getTTLForViewType = fileCache.getTTLForViewType;
 export const getCacheExpirationInfo = fileCache.getCacheExpirationInfo;
-export const acquireCacheLock = fileCache.acquireCacheLock;
-export const releaseCacheLock = fileCache.releaseCacheLock;
+export async function acquireGenerationLock(key: string, ttlMs: number): Promise<string | undefined> {
+  if (shouldUseMongoCache()) {
+    return mongoCache.acquireGenerationLock(key, ttlMs);
+  }
+
+  const ownerToken = randomUUID();
+  const acquired = await fileCache.acquireCacheLock(key, ownerToken, ttlMs);
+  return acquired ? ownerToken : undefined;
+}
+
+export async function releaseGenerationLock(key: string, ownerToken: string): Promise<void> {
+  if (shouldUseMongoCache()) {
+    return mongoCache.releaseGenerationLock(key, ownerToken);
+  }
+
+  return fileCache.releaseCacheLock(key, ownerToken);
+}
+
 export const isCacheLockActive = fileCache.isCacheLockActive;
 export const waitForCacheLockRelease = fileCache.waitForCacheLockRelease;
 

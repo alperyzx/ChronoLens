@@ -97,6 +97,8 @@ const CLIENT_CACHE_PREFIX = "chronolens_client_events";
 const CLIENT_CACHE_VERSION = "v6";
 const REPORTED_CONTENT_CACHE_KEY = "chronolens_reported_content_v1";
 const HIDDEN_CONTENT_CACHE_KEY = "chronolens_hidden_content_v1";
+const MAX_AUTOMATIC_BATCH_RETRIES = 2;
+const AUTOMATIC_BATCH_RETRY_DELAYS_MS = [10_000, 30_000] as const;
 const clientCacheMemory = new Map<string, ClientCacheEntry<unknown>>();
 const reportedContentMemory = new Set<string>();
 const hiddenContentMemory = new Set<string>();
@@ -508,6 +510,9 @@ export default function Home() {
   const [usesCompactHeaderMotion, setUsesCompactHeaderMotion] = useState(false);
   const batchRetryTimerRef = useRef<number | null>(null);
   const batchFetchRequestIdRef = useRef(0);
+  const activeBatchRequestsRef = useRef(new Map<string, Promise<void>>());
+  const activeCategoryRequestsRef = useRef(new Set<string>());
+  const automaticBatchRetriesRef = useRef(new Map<string, number>());
   const swipeStartXRef = useRef<number | null>(null);
   const swipeStartYRef = useRef<number | null>(null);
   const mobileToggleTapTimerRef = useRef<number | null>(null);
@@ -719,10 +724,15 @@ export default function Home() {
   }, [categories]);
 
   const fetchCategoryEvents = async (category: string) => {
+    const dateString = getSelectedPeriodDateString(isTodayView, selectedDayOffset, selectedWeekOffset);
+    const viewType = isTodayView ? 'today' : 'week';
+    const requestKey = getClientCacheKey('single', viewType, dateString, category);
+    if (activeCategoryRequestsRef.current.has(requestKey)) return;
+
+    activeCategoryRequestsRef.current.add(requestKey);
     setLoadingCategories(prev => ({ ...prev, [category]: true }));
     
     try {
-      const dateString = getSelectedPeriodDateString(isTodayView, selectedDayOffset, selectedWeekOffset);
       const {events, cached} = await getHistoricalEventsForCategory(category, isTodayView, dateString);
       setHistoricalEvents(prev => ({
         ...prev,
@@ -740,11 +750,12 @@ export default function Home() {
         variant: "destructive",
       });
     } finally {
+      activeCategoryRequestsRef.current.delete(requestKey);
       setLoadingCategories(prev => ({ ...prev, [category]: false }));
     }
   };
 
-  const fetchAllEvents = async () => {
+  const performBatchFetch = async () => {
     const requestId = ++batchFetchRequestIdRef.current;
     const viewType = isTodayView ? 'today' : 'week';
     const dateString = getSelectedPeriodDateString(isTodayView, selectedDayOffset, selectedWeekOffset);
@@ -798,10 +809,24 @@ export default function Home() {
       setCacheStatus(Object.fromEntries(categories.map(category => [category, cached])) as Record<string, boolean>);
 
       if (!cached && !hasCompleteEvents && shouldKeepWarmupVisible) {
-        batchRetryTimerRef.current = window.setTimeout(() => {
-          void fetchAllEvents();
-        }, 10000);
-        return;
+        const retriesUsed = automaticBatchRetriesRef.current.get(clientCacheKey) || 0;
+        if (retriesUsed < MAX_AUTOMATIC_BATCH_RETRIES) {
+          const retryDelay = AUTOMATIC_BATCH_RETRY_DELAYS_MS[retriesUsed];
+          automaticBatchRetriesRef.current.set(clientCacheKey, retriesUsed + 1);
+          batchRetryTimerRef.current = window.setTimeout(() => {
+            void fetchAllEvents();
+          }, retryDelay);
+          return;
+        }
+
+        automaticBatchRetriesRef.current.delete(clientCacheKey);
+        shouldKeepWarmupVisible = false;
+        toast({
+          title: "Some categories are still unavailable",
+          description: "Automatic retries stopped. You can retry an individual category or try again later.",
+        });
+      } else if (hasCompleteEvents) {
+        automaticBatchRetriesRef.current.delete(clientCacheKey);
       }
 
       shouldKeepWarmupVisible = false;
@@ -833,6 +858,22 @@ export default function Home() {
         setLoadingCategories(Object.fromEntries(categories.map(category => [category, false])) as Record<string, boolean>);
       }
     }
+  };
+
+  const fetchAllEvents = (): Promise<void> => {
+    const viewType = isTodayView ? 'today' : 'week';
+    const dateString = getSelectedPeriodDateString(isTodayView, selectedDayOffset, selectedWeekOffset);
+    const requestKey = getClientCacheKey('batch', viewType, dateString);
+    const activeRequest = activeBatchRequestsRef.current.get(requestKey);
+    if (activeRequest) return activeRequest;
+
+    const request = performBatchFetch().finally(() => {
+      if (activeBatchRequestsRef.current.get(requestKey) === request) {
+        activeBatchRequestsRef.current.delete(requestKey);
+      }
+    });
+    activeBatchRequestsRef.current.set(requestKey, request);
+    return request;
   };
 
   useEffect(() => {
@@ -1614,15 +1655,16 @@ export default function Home() {
                               </svg>
                             </div>
                             <p className="text-slate-500 dark:text-slate-400 text-base mb-3">No historical events found</p>
-                            <Button 
-                              onClick={() => fetchCategoryEvents(category)} 
+                            <Button
+                              onClick={() => fetchCategoryEvents(category)}
+                              disabled={loadingCategories[category]}
                               variant="outline" 
                               className="border-indigo-200 text-indigo-600 hover:bg-indigo-50 hover:border-indigo-300 dark:border-indigo-700 dark:text-indigo-400 dark:hover:bg-indigo-900/20"
                             >
                               <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                               </svg>
-                              Retry
+                              {loadingCategories[category] ? 'Retrying…' : 'Retry'}
                             </Button>
                           </div>
                         )}

@@ -6,8 +6,8 @@ import {
   type HistoricalEventsByCategory,
 } from '@/ai/flows/generate-historical-events';
 import { 
-  acquireCacheLock,
-  releaseCacheLock,
+  acquireGenerationLock,
+  releaseGenerationLock,
   getCacheData, 
   setCacheData, 
   generateCacheKey, 
@@ -25,7 +25,8 @@ import {
 } from '@/lib/historical-event-selection';
 
 const CACHE_VERSION = 'v6';
-const GENERATION_LOCK_TTL_MS = 4 * 60 * 1000;
+// Keep the shared lease longer than this route's maximum execution time (5 minutes).
+const GENERATION_LOCK_TTL_MS = 6 * 60 * 1000;
 const GENERATION_LOCK_WAIT_MS = 4 * 60 * 1000;
 const GENERATION_LOCK_POLL_MS = 1000;
 const SOURCE_URL_TIMEOUT_MS = 5000;
@@ -142,9 +143,9 @@ async function validateCategorySources(selections: HistoricalEventsByCategory): 
   return Object.fromEntries(entries) as HistoricalEventsByCategory;
 }
 
-function getGenerationLockKey(date: string, viewType: 'today' | 'week', scope: 'batch' | HistoricalEventCategory): string {
+function getGenerationLockKey(date: string, viewType: 'today' | 'week'): string {
   const normalizedDate = normalizeCacheDate(date, viewType);
-  return `chronolens_generation_${scope}_${viewType}_${normalizedDate}_${CACHE_VERSION}`;
+  return `chronolens_generation_all_${viewType}_${normalizedDate}_${CACHE_VERSION}`;
 }
 
 async function getCachedSingleCategoryResponse(
@@ -321,8 +322,8 @@ async function runLockedGeneration<T>(options: {
       return { data: cachedData, cached: true };
     }
 
-    const acquired = await acquireCacheLock(options.lockKey, GENERATION_LOCK_TTL_MS);
-    if (acquired) {
+    const ownerToken = await acquireGenerationLock(options.lockKey, GENERATION_LOCK_TTL_MS);
+    if (ownerToken) {
       try {
         const cachedAfterLock = await options.readCachedData();
         if (cachedAfterLock) {
@@ -333,7 +334,7 @@ async function runLockedGeneration<T>(options: {
         await options.storeFreshData(freshData);
         return { data: freshData, cached: false };
       } finally {
-        await releaseCacheLock(options.lockKey);
+        await releaseGenerationLock(options.lockKey, ownerToken);
       }
     }
 
@@ -456,7 +457,7 @@ export async function GET(request: NextRequest) {
         }, { status: 500 });
       }
 
-      const lockKey = getGenerationLockKey(date, viewType as 'today' | 'week', 'batch');
+      const lockKey = getGenerationLockKey(date, viewType as 'today' | 'week');
       const generationPromise = keepGenerationAlive(
         runLockedGeneration<HistoricalEventsByCategory>({
           lockKey,
@@ -539,7 +540,7 @@ export async function GET(request: NextRequest) {
       }, { status: 500 });
     }
     
-    const lockKey = getGenerationLockKey(date, viewType as 'today' | 'week', category as HistoricalEventCategory);
+    const lockKey = getGenerationLockKey(date, viewType as 'today' | 'week');
     const generationPromise = keepGenerationAlive(
       runLockedGeneration({
       lockKey,

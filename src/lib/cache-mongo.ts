@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import { MongoClient, type Db } from 'mongodb';
 import { getTTLForViewType, listCacheRecords, type CachedHistoricalEventSelection } from './cache-file';
 
@@ -18,6 +19,13 @@ type CacheStatsDocument = {
   lastUpdated: Date;
 };
 
+type GenerationLockDocument = {
+  _id: string;
+  ownerToken: string;
+  acquiredAt: Date;
+  expiresAt: Date;
+};
+
 type CacheStats = {
   keys: number;
   expired?: number;
@@ -31,6 +39,7 @@ type CacheStats = {
 };
 
 const CACHE_COLLECTION = 'historical_event_cache';
+const GENERATION_LOCK_COLLECTION = 'historical_event_generation_locks';
 const STATS_COLLECTION = 'historical_event_cache_stats';
 const STATS_DOC_ID: CacheStatsDocument['_id'] = 'historical-events-cache-stats';
 
@@ -39,6 +48,8 @@ declare global {
   var __chronolensMongoClientPromise: Promise<MongoClient> | undefined;
   // eslint-disable-next-line no-var
   var __chronolensMongoHydrationPromise: Promise<void> | undefined;
+  // eslint-disable-next-line no-var
+  var __chronolensGenerationLockIndexPromise: Promise<void> | undefined;
 }
 
 function getMongoCredentials(): string | undefined {
@@ -111,6 +122,73 @@ async function getDatabase(): Promise<Db | undefined> {
   }
 
   return client.db(getMongoDatabaseName(uri));
+}
+
+async function ensureGenerationLockIndexes(database: Db): Promise<void> {
+  if (!globalThis.__chronolensGenerationLockIndexPromise) {
+    const indexPromise = database
+      .collection<GenerationLockDocument>(GENERATION_LOCK_COLLECTION)
+      .createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 })
+      .then(() => undefined);
+
+    globalThis.__chronolensGenerationLockIndexPromise = indexPromise.catch(error => {
+      globalThis.__chronolensGenerationLockIndexPromise = undefined;
+      throw error;
+    });
+  }
+
+  await globalThis.__chronolensGenerationLockIndexPromise;
+}
+
+/** Acquire a lease shared by all app instances using the configured Mongo database. */
+export async function acquireGenerationLock(key: string, lockTtlMs: number): Promise<string | undefined> {
+  try {
+    const database = await getDatabase();
+    if (!database) return undefined;
+
+    await ensureGenerationLockIndexes(database);
+
+    const collection = database.collection<GenerationLockDocument>(GENERATION_LOCK_COLLECTION);
+    const now = new Date();
+    const ownerToken = randomUUID();
+    const lock: GenerationLockDocument = {
+      _id: key,
+      ownerToken,
+      acquiredAt: now,
+      expiresAt: new Date(now.getTime() + lockTtlMs),
+    };
+
+    const reclaimed = await collection.updateOne(
+      { _id: key, expiresAt: { $lte: now } },
+      { $set: { ownerToken, acquiredAt: now, expiresAt: lock.expiresAt } }
+    );
+    if (reclaimed.matchedCount === 1) return ownerToken;
+
+    try {
+      await collection.insertOne(lock);
+      return ownerToken;
+    } catch (error) {
+      if (error && typeof error === 'object' && 'code' in error && error.code === 11000) {
+        return undefined;
+      }
+      throw error;
+    }
+  } catch (error) {
+    console.error('Error acquiring shared historical event generation lock:', error);
+    return undefined;
+  }
+}
+
+export async function releaseGenerationLock(key: string, ownerToken: string): Promise<void> {
+  try {
+    const database = await getDatabase();
+    if (!database) return;
+
+    await database.collection<GenerationLockDocument>(GENERATION_LOCK_COLLECTION)
+      .deleteOne({ _id: key, ownerToken });
+  } catch (error) {
+    console.warn('Error releasing shared historical event generation lock:', error);
+  }
 }
 
 async function recordStats(delta: { hits?: number; misses?: number }): Promise<void> {
